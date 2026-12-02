@@ -2,14 +2,26 @@
 import { parseWeather, weatherUrl } from './lib/weather.js';
 
 const BULLETIN_URL = 'https://open-piste.raed.dev/resorts/';
+const PUBLISHED_FILE = 'data/live.json';
 const REFRESH_MS = 10 * 60 * 1000;
 const RESUME_MIN_MS = 3 * 60 * 1000;
 const TIMEOUT_MS = 15000;
 
-async function fetchJson(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), referrerPolicy: 'no-referrer' });
+async function fetchJson(url, cache = 'default') {
+  const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), referrerPolicy: 'no-referrer', cache });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
+}
+
+/**
+ * Bulletins shipped with the site (scripts/fetch-live.js, refreshed by the Pages workflow).
+ * The service refuses browsers outside localhost, so this is the source on the published site;
+ * in local development the file does not exist and the service is asked directly instead.
+ */
+async function loadPublished(resorts) {
+  const file = await fetchJson(new URL(PUBLISHED_FILE, document.baseURI), 'no-cache');
+  if (!file?.resorts || typeof file.resorts !== 'object') throw new Error('live.json sin partes');
+  return resorts.map((resort) => ({ status: 'fulfilled', value: file.resorts[resort.slug] ?? null }));
 }
 
 /**
@@ -17,7 +29,9 @@ async function fetchJson(url) {
  * (its age is judged later), so a network blip never turns closed pistes back to open.
  */
 async function loadBulletins(resorts, known) {
-  const results = await Promise.allSettled(resorts.map((resort) => fetchJson(BULLETIN_URL + resort.slug)));
+  const results = await loadPublished(resorts).catch(() =>
+    Promise.allSettled(resorts.map((resort) => fetchJson(BULLETIN_URL + resort.slug))),
+  );
   return resorts
     .map((resort, index) => {
       const loaded = results[index].status === 'fulfilled' ? results[index].value : null;

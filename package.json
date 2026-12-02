@@ -12,6 +12,7 @@
     "data:ortho": "node scripts/fetch-ortho.js",
     "data:osm": "node scripts/fetch-osm.js",
     "data:build": "node scripts/build-data.js",
+    "data:live": "node scripts/fetch-live.js",
     "data": "npm run data:dem && npm run data:ortho && npm run data:osm && npm run data:build"
   },
   "dependencies": {

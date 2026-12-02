@@ -40,7 +40,7 @@ Al abrirse, la web consulta desde el navegador dos servicios gratuitos, sin clav
 - **Tiempo**: Open-Meteo, para los puntos de `src/site.js` (`WEATHER_SITES`).
 - **Estado de pistas y remontes, nieve y aludes**: open-piste, que publica los partes de Lumiplan unas 4 veces al día. Los partes se casan con el mapa por nombre (`LIVE_RESORTS` en `src/site.js`); lo que no casa queda sin estado, nunca como cerrado.
 
-Se refresca cada 10 minutos. Si un servicio no responde, el mapa sigue funcionando sin ese dato. No hay fuente gratuita de colas en remontes: la ficha de cada remonte enlaza la webcam más cercana.
+open-piste solo responde a navegadores en local, así que en la web publicada los partes los descarga GitHub Actions (`npm run data:live`, cada 30 minutos de día) y se sirven como `data/live.json`; en local se consulta el servicio directamente. La app se refresca cada 10 minutos. Si un servicio no responde, el mapa sigue funcionando sin ese dato. No hay fuente gratuita de colas en remontes: la ficha de cada remonte enlaza la webcam más cercana.
 
 ## Fuentes de datos
 

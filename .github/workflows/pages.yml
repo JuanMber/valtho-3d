@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Refresca los partes de pistas (open-piste publica unos 4 al día). Horas en UTC.
+  schedule:
+    - cron: '*/30 5-17 * * *'
 
 permissions:
   contents: read
@@ -25,6 +28,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Si falla en una ejecución programada no se publica y la web conserva los partes anteriores.
+      - name: Descargar partes de pistas
+        run: npm run data:live
+        continue-on-error: ${{ github.event_name != 'schedule' }}
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
