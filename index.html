@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Mapa 3D no oficial de pistas y remontes de Les 3 Vallées, con Val Thorens como punto de partida." />
+    <meta name="theme-color" content="#f3efe6" />
+    <title>Les 3 Vallées en 3D · Val Thorens</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315191e'/%3E%3Cpath d='M3 25 12 9l5 8 4-5 8 13z' fill='%23f3efe6'/%3E%3C/svg%3E" />
+  </head>
+  <body data-season="winter">
+    <main class="stage">
+      <canvas id="map" aria-label="Mapa 3D de Les 3 Vallées"></canvas>
+      <div id="labels" class="labels" aria-hidden="true"></div>
+      <p id="status" class="status" role="status">Cargando relieve y pistas…</p>
+    </main>
+
+    <aside id="panel" class="panel" aria-label="Pistas y remontes"></aside>
+    <section id="card" class="card" aria-live="polite" hidden></section>
+
+    <nav class="dock" aria-label="Vista del mapa">
+      <div class="segmented" role="group" aria-label="Temporada">
+        <button type="button" data-action="winter" aria-pressed="true">Invierno</button>
+        <button type="button" data-action="summer" aria-pressed="false">Verano</button>
+      </div>
+      <button type="button" class="dock__button" data-action="lifts" aria-pressed="true">Remontes</button>
+      <button type="button" class="dock__button" data-action="sun" aria-pressed="false">Sol y sombra</button>
+      <button type="button" class="dock__button" data-action="home">Val Thorens</button>
+      <button type="button" class="dock__button" data-action="overview">Todo el dominio</button>
+    </nav>
+
+    <section id="sun" class="sun" aria-label="Hora del día" hidden>
+      <label class="sun__label" for="sun-time">Hora <output id="sun-clock" for="sun-time"></output></label>
+      <input id="sun-time" class="sun__range" type="range" min="360" max="1260" step="15" value="660" />
+      <p id="sun-note" class="sun__note"></p>
+    </section>
+
+    <nav class="tools" aria-label="Controles de cámara">
+      <button type="button" data-action="zoom-in" aria-label="Acercar">+</button>
+      <button type="button" data-action="zoom-out" aria-label="Alejar">−</button>
+      <button type="button" data-action="rotate-left" aria-label="Girar a la izquierda">↺</button>
+      <button type="button" data-action="rotate-right" aria-label="Girar a la derecha">↻</button>
+      <button type="button" data-action="north" aria-label="Orientar al norte">N</button>
+    </nav>
+
+    <p class="hint">Arrastra para moverte · botón derecho o dos dedos para girar · clic en una pista o remonte</p>
+    <footer id="credits" class="credits"></footer>
+    <div id="tooltip" class="tooltip" hidden></div>
+    <div id="toast" class="toast" role="alert" hidden></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

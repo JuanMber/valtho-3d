@@ -1,0 +1,98 @@
+/* Direction: an alpine survey sheet. Paper panels, ink type, piste colours as the only colour. */
+:root {
+  --paper: #f3efe6;
+  --paper-deep: #e8e2d4;
+  --paper-glass: rgb(243 239 230 / 0.92);
+  --ink: #15191e;
+  --ink-soft: #565d66;
+  --ink-faint: #8a8f96;
+  --rule: rgb(21 25 30 / 0.16);
+  --rule-strong: rgb(21 25 30 / 0.85);
+  --select: #ff2f7d;
+  --danger: #b3261e;
+
+  --sky-top-winter: #8fb0cf;
+  --sky-bottom-winter: #dfe8ef;
+  --sky-top-summer: #6fa3d8;
+  --sky-bottom-summer: #d6e6f2;
+
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-data: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --text-xs: 0.72rem;
+  --text-sm: 0.86rem;
+  --text-base: 1.02rem;
+  --text-lg: 1.3rem;
+  --text-title: clamp(2rem, 1.6rem + 1.4vw, 2.7rem);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 18px;
+  --space-5: 26px;
+  --edge: 14px;
+  --panel-width: 348px;
+
+  --radius: 3px;
+  --shadow-sheet: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 18px 40px -18px rgb(10 20 35 / 0.55),
+    0 2px 6px rgb(10 20 35 / 0.18);
+  --shadow-key: 0 6px 16px -8px rgb(10 20 35 / 0.6), 0 1px 2px rgb(10 20 35 / 0.2);
+
+  --fast: 140ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1.25;
+  background: linear-gradient(var(--sky-top-winter), var(--sky-bottom-winter) 62%);
+  -webkit-font-smoothing: antialiased;
+}
+
+body[data-season='summer'] {
+  background: linear-gradient(var(--sky-top-summer), var(--sky-bottom-summer) 62%);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}

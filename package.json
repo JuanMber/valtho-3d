@@ -1,0 +1,27 @@
+{
+  "name": "valtho-3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "data:dem": "node scripts/fetch-dem.js",
+    "data:ortho": "node scripts/fetch-ortho.js",
+    "data:osm": "node scripts/fetch-osm.js",
+    "data:build": "node scripts/build-data.js",
+    "data": "npm run data:dem && npm run data:ortho && npm run data:osm && npm run data:build"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
