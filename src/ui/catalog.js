@@ -58,18 +58,24 @@ export const ZONE_ORDER = ['Val Thorens', 'Orelle', 'Les Menuires', 'Saint-Marti
 
 if (ZONE_ORDER.length !== ZONES.length) throw new Error('ZONE_ORDER is out of sync with ZONES');
 
+// At night the bulletin already lists tomorrow's openings as scheduled.
+const OPEN_TODAY = ['open', 'scheduled'];
+
 /**
  * Items of the active tab that match search, zone and difficulty filters,
  * grouped by zone in display order. Unnamed features are left out.
+ * With `onlyOpen` and live data, pistes and lifts not open or due to open today are left out too.
  * @returns {Array<{zone: string, items: object[]}>}
  */
-export function listItems(data, { tab, query, zone, hiddenDiffs }) {
+export function listItems(data, { tab, query, zone, hiddenDiffs, onlyOpen = false, live = null }) {
   const needle = normalizeText(query.trim());
   const kind = kindOfTab(tab);
+  const mustBeOpen = onlyOpen && live && (kind === 'piste' || kind === 'lift');
   const matches = collectionOf(data, kind).filter((item) => {
     if (!item.name) return false;
     if (zone && item.zone !== zone) return false;
     if (kind === 'piste' && hiddenDiffs.includes(item.diff)) return false;
+    if (mustBeOpen && !OPEN_TODAY.includes(live.statuses[`${kind}:${item.id}`]?.status)) return false;
     return !needle || normalizeText(item.name).includes(needle);
   });
   return ZONE_ORDER.map((name) => ({

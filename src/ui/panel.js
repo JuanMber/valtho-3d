@@ -1,4 +1,5 @@
-// Side panel: tabs, search, filters and the list of pistes or lifts.
+// List panel (side panel on desktop, bottom sheet on phones): tabs, search, filters and rows.
+import { statusLabel } from '../lib/live.js';
 import { DIFFICULTIES } from '../lib/pistes.js';
 import { PISTE_COLORS } from '../scene/features.js';
 import {
@@ -32,13 +33,13 @@ const ROW_TEXT = {
   cam: (item) => [item.image ? 'Con imagen' : 'Enlace oficial', item.ele ? formatMetres(item.ele) : ''],
 };
 
-function row(item, kind, isSelected, onSelect) {
+function row(item, kind, isSelected, onSelect, status) {
   const [detail, figure] = ROW_TEXT[kind](item);
   return el('li', {}, [
     el(
       'button',
       {
-        className: 'row',
+        className: status === 'closed' ? 'row row--closed' : 'row',
         type: 'button',
         'aria-current': isSelected ? 'true' : null,
         dataset: { key: `${kind}:${item.id}` },
@@ -50,7 +51,10 @@ function row(item, kind, isSelected, onSelect) {
           el('span', { className: 'row__name', text: item.name }),
           el('span', { className: 'row__detail', text: detail }),
         ]),
-        el('span', { className: 'row__drop', text: figure }),
+        el('span', { className: 'row__side' }, [
+          el('span', { className: 'row__drop', text: figure }),
+          status && el('span', { className: `row__status row__status--${status}`, text: statusLabel(status, kind) }),
+        ]),
       ],
     ),
   ]);
@@ -115,20 +119,19 @@ export function createPanel(root, data, store, { onSelect, onZone }) {
       onClick: () => onZone(zone),
     }),
   );
-  const diffRow = el('div', { className: 'chips', role: 'group', 'aria-label': 'Dificultad' }, diffChips);
+  const diffRow = el('div', { className: 'chips chips--diff', role: 'group', 'aria-label': 'Dificultad' }, diffChips);
   const count = el('p', { className: 'panel__count', 'aria-live': 'polite' });
   const list = el('div', { className: 'list' });
   const locationLine = el('p', { className: 'panel__me', 'aria-live': 'polite', hidden: true });
-  const toggle = el('button', {
-    className: 'panel__toggle',
+  const openChip = el('button', {
+    className: 'chip chip--open',
     type: 'button',
-    'aria-label': 'Mostrar u ocultar la lista',
-    onClick: () => store.set({ panelOpen: !store.get().panelOpen }),
-  });
+    onClick: () => store.set({ onlyOpen: !store.get().onlyOpen }),
+  }, [el('span', { className: 'status-dot status-dot--open', 'aria-hidden': 'true' }), el('span', { text: 'Abiertas hoy' })]);
 
   root.append(
-    el('header', { className: 'panel__head' }, [
-      toggle,
+    el('header', { className: 'panel__head', dataset: { grip: '' } }, [
+      el('span', { className: 'sheet__grip', 'aria-hidden': 'true' }),
       el('p', { className: 'eyebrow', text: 'Mapa 3D · no oficial' }),
       el('h1', { className: 'panel__title', text: 'Les 3 Vallées' }),
       el('p', {
@@ -137,18 +140,19 @@ export function createPanel(root, data, store, { onSelect, onZone }) {
       }),
       locationLine,
     ]),
-    el('div', { className: 'panel__body' }, [
+    el('div', { className: 'panel__body sheet__scroll' }, [
       el('div', { className: 'tabs', role: 'tablist' }, tabButtons),
       search,
       diffRow,
       el('div', { className: 'chips chips--scroll', role: 'group', 'aria-label': 'Sector' }, zoneChips),
-      count,
+      el('div', { className: 'panel__meta' }, [count, openChip]),
       list,
     ]),
   );
 
   function renderList(state) {
     const sections = listItems(data, state);
+    const statuses = state.live?.statuses ?? {};
     const total = sections.reduce((sum, section) => sum + section.items.length, 0);
     const { noun } = TABS.find((tab) => tab.id === state.tab);
     count.textContent = total === 0 ? `Sin ${noun} que coincidan` : `${total} ${noun}`;
@@ -164,7 +168,10 @@ export function createPanel(root, data, store, { onSelect, onZone }) {
           el(
             'ul',
             { className: 'list__rows' },
-            section.items.map((item) => row(item, kind, selectedKey === `${kind}:${item.id}`, onSelect)),
+            section.items.map((item) => {
+              const key = `${kind}:${item.id}`;
+              return row(item, kind, selectedKey === key, onSelect, statuses[key]?.status);
+            }),
           ),
         ]),
       ),
@@ -182,11 +189,11 @@ export function createPanel(root, data, store, { onSelect, onZone }) {
       chip.setAttribute('aria-pressed', String((state.zone ?? '') === chip.dataset.zone));
     }
     diffRow.hidden = state.tab !== 'pistes';
-    root.dataset.open = String(state.panelOpen);
-    toggle.setAttribute('aria-expanded', String(state.panelOpen));
+    openChip.hidden = !state.live || (state.tab !== 'pistes' && state.tab !== 'lifts');
+    openChip.setAttribute('aria-pressed', String(state.onlyOpen));
   }
 
-  const LIST_KEYS = ['tab', 'query', 'zone', 'hiddenDiffs', 'selected'];
+  const LIST_KEYS = ['tab', 'query', 'zone', 'hiddenDiffs', 'selected', 'onlyOpen', 'live'];
   store.subscribe((state, previous) => {
     renderControls(state);
     if (LIST_KEYS.some((key) => state[key] !== previous[key])) renderList(state);

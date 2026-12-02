@@ -1,5 +1,6 @@
 // Detail card for the selected piste, lift or place to eat, and the hover tooltip.
 import { CAM_COLOR, FOOD_COLOR, LIFT_COLOR, PISTE_COLORS } from '../scene/features.js';
+import { nearestCam, statusLabel } from '../lib/live.js';
 import { DIFFICULTY_LABELS, FOOD_LABELS, LIFT_LABELS, collectionOf } from './catalog.js';
 import { el, formatLength, formatMetres } from './dom.js';
 
@@ -106,13 +107,37 @@ function websiteLink(feature, text = 'Abrir web ↗') {
   });
 }
 
+/** Open / closed line with today's timetable, or null when the bulletin does not list the feature. */
+function statusLine(entry, kind) {
+  if (!entry) return null;
+  const hours = entry.opens && entry.closes ? `${entry.opens} – ${entry.closes}` : null;
+  return el('p', { className: `card__status card__status--${entry.status}` }, [
+    el('span', { className: `status-dot status-dot--${entry.status}`, 'aria-hidden': 'true' }),
+    el('strong', { text: statusLabel(entry.status, kind) }),
+    hours && el('span', { text: hours }),
+  ]);
+}
+
+/** There is no free source of queue times: the nearest webcam is the next best thing. */
+function queueLink(lift, cams, onSelect) {
+  const cam = nearestCam(lift, cams);
+  if (!cam) return null;
+  return el('button', {
+    className: 'card__link card__link--button',
+    type: 'button',
+    text: `Ver la cola en la webcam ${cam.name} →`,
+    onClick: () => onSelect({ kind: 'cam', id: cam.id }),
+  });
+}
+
 /**
  * @param {HTMLElement} root
  * @param {object} data
- * @param {{onClose: () => void, onFocus: () => void}} handlers
+ * @param {{onClose: () => void, onFocus: () => void, onSelect: (selection: object) => void}} handlers
  */
-export function createCard(root, data, { onClose, onFocus }) {
-  function render(selected) {
+export function createCard(root, data, { onClose, onFocus, onSelect }) {
+  /** @param {{kind: string, id: number}|null} selected @param {object|null} live */
+  function render(selected, live = null) {
     const feature = findFeature(data, selected);
     root.hidden = !feature;
     if (!feature) {
@@ -129,7 +154,9 @@ export function createCard(root, data, { onClose, onFocus }) {
         ]),
         el('button', { className: 'icon-button', type: 'button', 'aria-label': 'Cerrar ficha', text: '×', onClick: onClose }),
       ]),
+      statusLine(live?.statuses[`${selected.kind}:${selected.id}`], selected.kind),
       el('dl', { className: 'card__stats' }, presenter.stats(feature)),
+      selected.kind === 'lift' && queueLink(feature, data.cams ?? [], onSelect),
       selected.kind === 'cam' && camImage(feature),
       websiteLink(feature, presenter.linkText),
       el('button', { className: 'card__focus', type: 'button', text: 'Centrar en el mapa', onClick: onFocus }),

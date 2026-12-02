@@ -34,6 +34,14 @@ describe('catalog', () => {
     expect(sections[0].items[0].name).toBe('Jérusalem');
   });
 
+  test('keeps only what the bulletin confirms open', () => {
+    const live = { statuses: { 'piste:0': { status: 'open' }, 'piste:1': { status: 'closed' }, 'piste:2': { status: 'scheduled' } } };
+    const sections = listItems(data, { ...filters, onlyOpen: true, live });
+    expect(sections.flatMap((section) => section.items).map((item) => item.name)).toEqual(['Plein Sud', 'Jérusalem']);
+    expect(listItems(data, { ...filters, onlyOpen: true, live: null })).toHaveLength(2);
+    expect(listItems(data, { ...filters, tab: 'food', onlyOpen: true, live })).toHaveLength(1);
+  });
+
   test('filters by zone and hidden difficulties', () => {
     const sections = listItems(data, { ...filters, zone: 'Val Thorens', hiddenDiffs: ['black'] });
     expect(sections[0].items.map((item) => item.name)).toEqual(['Plein Sud']);

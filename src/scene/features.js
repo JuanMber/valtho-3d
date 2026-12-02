@@ -25,16 +25,18 @@ const PICK_RADIUS_PX = 14;
 const MARKER_PX = 17;
 const MARKER_LIFT_M = 14;
 const PICK_DEPTH_WEIGHT = 0.0005; // 2 km further away costs one pixel
+const CLOSED_OPACITY = 0.5;
+const CLOSED_DASH_M = 38;
 
-function makeLines(segments, { color, width, order, dashed = false, opacity = 1 }) {
+function makeLines(segments, { color, width, order, dashed = false, opacity = 1, dash = 60, gap = 45 }) {
   const geometry = new LineSegmentsGeometry();
   geometry.setPositions(segments);
   const material = new LineMaterial({
     color,
     linewidth: width,
     dashed,
-    dashSize: 60,
-    gapSize: 45,
+    dashSize: dash,
+    gapSize: gap,
     depthWrite: false,
     // Always in the transparent pass so renderOrder alone decides stacking.
     transparent: true,
@@ -86,6 +88,14 @@ export function makeMarkers(positions, { texture, size, order }) {
   return points;
 }
 
+function disposeChildren(parent) {
+  for (const child of [...parent.children]) {
+    child.geometry.dispose();
+    child.material.dispose(); // textures are shared and kept
+    parent.remove(child);
+  }
+}
+
 function boundsOf(polylines) {
   const box = new THREE.Box3();
   const point = new THREE.Vector3();
@@ -130,25 +140,43 @@ export function createFeatures(data) {
 
   const layers = new Map();
   for (const layer of [...DIFFICULTIES, 'lift']) {
-    const segments = [...shapes.values()]
-      .filter((shape) => shape.group === layer)
-      .flatMap((shape) => shape.lines.flatMap(toSegments));
-    if (segments.length === 0) continue;
-    const isLift = layer === 'lift';
-    const width = isLift ? LIFT_WIDTH : PISTE_WIDTH;
+    if (![...shapes.values()].some((shape) => shape.group === layer)) continue;
     const layerGroup = new THREE.Group();
-    layerGroup.add(
-      makeLines(segments, { color: CASING_COLOR, width: width + CASING_EXTRA, order: 1, opacity: 0.9 }),
-      makeLines(segments, {
-        color: isLift ? LIFT_COLOR : PISTE_COLORS[layer],
-        width,
-        order: isLift ? 3 : 2,
-        dashed: layer === 'freeride',
-      }),
-    );
     layers.set(layer, layerGroup);
     group.add(layerGroup);
   }
+
+  /** Redraws one line layer: open features solid with a casing, closed ones faint and dashed. */
+  function drawLayer(layer, closed) {
+    const layerGroup = layers.get(layer);
+    disposeChildren(layerGroup);
+    const ofLayer = [...shapes].filter(([, shape]) => shape.group === layer);
+    const segmentsOf = (wantClosed) =>
+      ofLayer.filter(([key]) => closed.has(key) === wantClosed).flatMap(([, shape]) => shape.lines.flatMap(toSegments));
+    const isLift = layer === 'lift';
+    const width = isLift ? LIFT_WIDTH : PISTE_WIDTH;
+    const color = isLift ? LIFT_COLOR : PISTE_COLORS[layer];
+    const order = isLift ? 3 : 2;
+    const open = segmentsOf(false);
+    if (open.length > 0) {
+      layerGroup.add(
+        makeLines(open, { color: CASING_COLOR, width: width + CASING_EXTRA, order: 1, opacity: 0.9 }),
+        makeLines(open, { color, width, order, dashed: layer === 'freeride' }),
+      );
+    }
+    const shut = segmentsOf(true);
+    if (shut.length > 0) {
+      layerGroup.add(
+        makeLines(shut, { color, width, order, dashed: true, opacity: CLOSED_OPACITY, dash: CLOSED_DASH_M, gap: CLOSED_DASH_M }),
+      );
+    }
+  }
+
+  /** @param {Set<string>} closed keys such as "piste:12" drawn as closed */
+  function setClosed(closed) {
+    for (const layer of [...DIFFICULTIES, 'lift']) if (layers.has(layer)) drawLayer(layer, closed);
+  }
+  setClosed(new Set());
 
   const highlightTexture = markerTexture(HIGHLIGHT_COLOR);
   for (const { kind, texture } of pointKinds) {
@@ -200,13 +228,7 @@ export function createFeatures(data) {
     return { kind: shape.kind, id: shape.id };
   }
 
-  function clearHighlight() {
-    for (const child of [...highlight.children]) {
-      child.geometry.dispose();
-      child.material.dispose(); // textures are shared and kept
-      highlight.remove(child);
-    }
-  }
+  const clearHighlight = () => disposeChildren(highlight);
 
   /** @param {{kind: string, id: number}|null} selected */
   function setHighlight(selected) {
@@ -234,6 +256,7 @@ export function createFeatures(data) {
     object: group,
     pick,
     setHighlight,
+    setClosed,
     /** @param {(layer: string) => boolean} isVisible */
     setLayerVisibility(isVisible) {
       for (const [layer, layerGroup] of layers) layerGroup.visible = isVisible(layer);

@@ -1,3 +1,4 @@
+/* List panel: floating column on desktop, bottom sheet on phones (see .sheet in layout.css) */
 .panel {
   position: fixed;
   top: var(--edge);
@@ -6,49 +7,41 @@
   display: flex;
   flex-direction: column;
   width: var(--panel-width);
-  background: var(--paper);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sheet);
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: var(--glass);
 }
 
-/* Header: contour lines printed on the sheet */
 .panel__head {
   position: relative;
   padding: var(--space-4) var(--space-4) var(--space-3);
-  background:
-    repeating-radial-gradient(ellipse 120% 90% at 105% -30%, transparent 0 13px, rgb(21 25 30 / 0.09) 13px 14px),
-    var(--paper-deep);
-  border-bottom: 2px solid var(--ink);
 }
 
 .panel__title {
   margin: 2px 0 var(--space-1);
   font-size: var(--text-title);
-  font-weight: 700;
-  line-height: 0.92;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
 .panel__sub {
   margin: 0;
-  font-family: var(--font-data);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
 }
 
 .panel__me {
+  display: inline-block;
   margin: var(--space-2) 0 0;
-  padding: 3px 8px;
-  font-family: var(--font-data);
+  padding: 5px 12px;
   font-size: var(--text-xs);
+  font-weight: 700;
   color: #fff;
-  background: #2f7bff;
-  border-radius: var(--radius);
-}
-
-.panel__toggle {
-  display: none;
+  background: var(--accent);
+  border-radius: var(--pill);
 }
 
 .panel__body {
@@ -57,28 +50,26 @@
   flex-direction: column;
   gap: var(--space-3);
   min-height: 0;
-  padding: var(--space-3) var(--space-4) 0;
+  padding: 0 var(--space-4);
 }
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-  border-bottom: 1px solid var(--rule-strong);
+  grid-template-columns: repeat(4, 1fr);
+  padding: 4px;
+  background: var(--surface-sunk);
+  border-radius: var(--pill);
 }
 
 .tab {
-  padding: 6px 0 8px;
-  font-size: 1.12rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-align: left;
-  text-transform: uppercase;
-  color: var(--ink-faint);
+  padding: 9px 4px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink-soft);
   background: none;
   border: 0;
-  border-bottom: 4px solid transparent;
-  transition: color var(--fast) var(--ease);
+  border-radius: var(--pill);
+  transition: color var(--fast) var(--ease), background-color var(--fast) var(--ease);
 }
 
 .tab:hover {
@@ -87,17 +78,18 @@
 
 .tab[aria-selected='true'] {
   color: var(--ink);
-  border-bottom-color: var(--ink);
+  background: var(--surface-solid);
+  box-shadow: 0 1px 3px rgb(14 27 44 / 0.16);
 }
 
 .search {
   width: 100%;
-  padding: 8px 10px;
-  font-family: var(--font-data);
-  font-size: var(--text-sm);
-  background: #fffdf8;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius);
+  padding: 12px 16px;
+  /* 16px keeps iOS from zooming the page when the field takes focus */
+  font-size: 1rem;
+  background: var(--surface-solid);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
 }
 
 .search::placeholder {
@@ -111,6 +103,7 @@
 }
 
 .chips--scroll {
+  flex: none;
   flex-wrap: nowrap;
   margin: 0 calc(var(--space-4) * -1);
   padding: 0 var(--space-4) 2px;
@@ -121,16 +114,15 @@
 .chip {
   display: inline-flex;
   flex: none;
-  gap: 6px;
+  gap: 7px;
   align-items: center;
-  padding: 3px 9px 4px;
+  min-height: 36px;
+  padding: 6px 13px;
   font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  background: transparent;
-  border: 1px solid var(--rule-strong);
-  border-radius: 99px;
+  font-weight: 700;
+  background: var(--surface-solid);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
   transition:
     background-color var(--fast) var(--ease),
     color var(--fast) var(--ease),
@@ -138,9 +130,8 @@
 }
 
 .chip__count {
-  font-family: var(--font-data);
-  font-size: 0.7rem;
-  font-weight: 400;
+  font-size: 0.72rem;
+  font-weight: 600;
   color: var(--ink-soft);
 }
 
@@ -152,30 +143,50 @@
 
 .chip--zone[aria-pressed='true'],
 .chip--zone:hover {
-  color: var(--paper);
+  color: var(--surface-solid);
   background: var(--ink);
+  border-color: var(--ink);
+}
+
+.chip--open[aria-pressed='true'] {
+  color: #fff;
+  background: var(--open);
+  border-color: var(--open);
+}
+
+.chip--open[aria-pressed='true'] .status-dot {
+  background: #fff;
+  box-shadow: none;
+}
+
+.panel__meta {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
 }
 
 .panel__count {
   margin: 0;
-  font-family: var(--font-data);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--ink-soft);
 }
 
 /* Piste markers follow the signs on the mountain: circle, square, diamond */
 .swatch {
   flex: none;
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   background: var(--swatch, var(--ink));
   border-radius: 50%;
 }
 
 .swatch--green { --swatch: #1c9a4e; }
-.swatch--blue { --swatch: #1668d6; border-radius: 2px; }
-.swatch--red { --swatch: #d62828; border-radius: 2px; rotate: 45deg; scale: 0.86; }
-.swatch--black { --swatch: #14171b; border-radius: 2px; rotate: 45deg; scale: 0.86; }
+.swatch--blue { --swatch: #1668d6; border-radius: 3px; }
+.swatch--red { --swatch: #d62828; border-radius: 3px; rotate: 45deg; scale: 0.86; }
+.swatch--black { --swatch: #14171b; border-radius: 3px; rotate: 45deg; scale: 0.86; }
 .swatch--freeride {
   background: repeating-linear-gradient(90deg, #e58a00 0 4px, transparent 4px 6px);
   border-radius: 0;
@@ -216,7 +227,8 @@
   margin: 0 calc(var(--space-4) * -1);
   padding-bottom: var(--space-4);
   overflow-y: auto;
-  border-top: 1px solid var(--rule-strong);
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--line);
   scrollbar-width: thin;
   scrollbar-color: var(--ink-faint) transparent;
 }
@@ -226,20 +238,21 @@
   top: 0;
   z-index: 1;
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   margin: 0;
-  padding: 7px var(--space-4) 5px;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  padding: 10px var(--space-4) 6px;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--ink-soft);
+  background: var(--snow);
 }
 
 .list__zone-count {
-  font-family: var(--font-data);
-  font-weight: 400;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .list__rows {
@@ -253,25 +266,27 @@
   gap: var(--space-3);
   align-items: center;
   width: 100%;
-  padding: 7px var(--space-4);
+  min-height: 56px;
+  padding: 8px var(--space-4);
   text-align: left;
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--rule);
-  border-left: 4px solid transparent;
-  transition:
-    background-color var(--fast) var(--ease),
-    padding-left var(--fast) var(--ease);
+  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 0 0 0 var(--select);
+  transition: background-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
 }
 
 .row:hover {
-  padding-left: calc(var(--space-4) + 4px);
-  background: var(--paper-deep);
+  background: rgb(31 111 255 / 0.06);
 }
 
 .row[aria-current='true'] {
-  background: #fff;
-  border-left-color: var(--select);
+  background: var(--surface-solid);
+  box-shadow: inset 4px 0 0 0 var(--select);
+}
+
+.row--closed .row__name {
+  color: var(--ink-faint);
 }
 
 .row__text {
@@ -283,55 +298,309 @@
 
 .row__name {
   overflow: hidden;
-  font-size: 1.08rem;
-  font-weight: 600;
+  font-size: 1.02rem;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.row__detail,
-.row__drop {
-  font-family: var(--font-data);
+.row__detail {
   font-size: var(--text-xs);
   color: var(--ink-soft);
 }
 
-.row__drop {
+.row__side {
+  display: flex;
   flex: none;
-  color: var(--ink);
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-end;
+}
+
+.row__drop {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.row__status {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.row__status--open { color: var(--open); }
+.row__status--closed { color: var(--closed); }
+.row__status--scheduled { color: var(--scheduled); }
+.row__status--hold { color: var(--hold); }
+
+/* Weather and snow: floating panel under the summary pill on desktop, sheet on phones */
+.weather {
+  position: fixed;
+  top: calc(var(--edge) + 58px);
+  right: var(--edge);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - var(--edge) * 2));
+  max-height: calc(100dvh - var(--edge) * 2 - 70px);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: var(--glass);
+}
+
+.weather[data-open='false'] {
+  display: none;
+}
+
+.sheet__head {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+
+.weather__body {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-height: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.tile {
+  padding: var(--space-3);
+  background: var(--surface-sunk);
+  border-radius: var(--radius);
+}
+
+/* The avalanche tile closes the grid on its own row when the count is odd */
+.tile:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.tile__label,
+.tile__note {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.tile__value {
+  margin: 2px 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.tile__bar {
+  display: block;
+  height: 6px;
+  margin: 6px 0 2px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: var(--pill);
+}
+
+.tile__bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--pill);
+  transform: scaleX(var(--ratio, 0));
+  transform-origin: left;
+  transition: transform 600ms var(--ease);
+}
+
+.sites {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.site {
+  padding: var(--space-3);
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* The home resort leads: larger and on the dark surface */
+.site:first-child {
+  color: var(--surface-solid);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.site:first-child .site__detail,
+.site:first-child .site__wind,
+.site:first-child .day__name,
+.site:first-child .day__snow {
+  color: rgb(255 255 255 / 0.72);
+}
+
+.site:first-child .site__days {
+  border-color: rgb(255 255 255 / 0.18);
+}
+
+.site:first-child .site__now {
+  font-size: 2.6rem;
+}
+
+.site__head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.site__name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.site__detail,
+.site__wind {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+.site__now {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.site__icon {
+  font-size: 0.8em;
+}
+
+.site__wind {
+  margin-top: 4px;
+}
+
+.site__days {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.day {
+  display: grid;
+  gap: 1px;
+  justify-items: start;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.day__name,
+.day__snow {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-transform: capitalize;
+}
+
+.day__snow {
+  text-transform: none;
+}
+
+.weather__note,
+.weather__sources {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.weather__note {
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  background: var(--surface-sunk);
+  border-radius: var(--radius);
 }
 
 @media (max-width: 760px) {
-  .panel {
+  /* Restates the sheet position: the desktop rules above would otherwise win by order */
+  .panel,
+  .weather {
     top: auto;
     right: 0;
-    bottom: 0;
+    bottom: var(--tabbar-h);
     left: 0;
+    z-index: 6;
     width: auto;
-    height: 58dvh;
-    border-width: 2px 0 0;
-    border-radius: 12px 12px 0 0;
-    transition: transform 260ms var(--ease);
+    max-height: none;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: 0 -12px 40px -12px rgb(14 27 44 / 0.4);
+    background: var(--surface-solid);
+    backdrop-filter: none;
   }
 
-  .panel[data-open='false'] {
-    transform: translateY(calc(100% - 72px));
+  .weather[data-open='false'] {
+    display: flex;
   }
 
-  .panel__head {
-    padding: var(--space-3) var(--space-4);
-    border-radius: 12px 12px 0 0;
-  }
-
-  .panel__title {
-    font-size: 1.5rem;
-  }
-
-  .panel__head .eyebrow {
+  .weather .icon-button {
     display: none;
   }
 
-  /* The collapsed sheet only fits two lines: the position replaces the summary. */
+  .panel__head,
+  .sheet__head {
+    padding: 24px var(--space-4) var(--space-3);
+  }
+
+  .panel__head .eyebrow,
+  .panel__title {
+    display: none;
+  }
+
+  .panel__sub {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* On a phone the filters scroll away with the list, so a half-open sheet still shows rows */
+  .panel__body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .panel__body > * {
+    flex: none;
+  }
+
+  .chips--diff {
+    flex-wrap: nowrap;
+    margin: 0 calc(var(--space-4) * -1);
+    padding: 0 var(--space-4) 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* The position replaces the summary so the header stays two lines tall */
   .panel[data-located='true'] .panel__sub {
     display: none;
   }
@@ -340,23 +609,8 @@
     margin-top: 2px;
   }
 
-  .panel__toggle {
-    position: absolute;
-    inset: 0;
-    display: block;
-    background: none;
-    border: 0;
-  }
-
-  .panel__toggle::before {
-    position: absolute;
-    top: 6px;
-    left: 50%;
-    width: 44px;
-    height: 4px;
-    content: '';
-    translate: -50% 0;
-    background: var(--ink);
-    border-radius: 4px;
+  .panel .list {
+    padding-bottom: 0;
+    overflow: visible;
   }
 }

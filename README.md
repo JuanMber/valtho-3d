@@ -33,10 +33,21 @@ Cada cambio en la rama `main` se publica solo en GitHub Pages mediante `.github/
 
 La lista está en `scripts/webcams.json`. Para añadir o corregir una, edita el fichero y lanza `npm run data:build`. Las posiciones son aproximadas.
 
+## Datos en vivo
+
+Al abrirse, la web consulta desde el navegador dos servicios gratuitos, sin claves:
+
+- **Tiempo**: Open-Meteo, para los puntos de `src/site.js` (`WEATHER_SITES`).
+- **Estado de pistas y remontes, nieve y aludes**: open-piste, que publica los partes de Lumiplan unas 4 veces al día. Los partes se casan con el mapa por nombre (`LIVE_RESORTS` en `src/site.js`); lo que no casa queda sin estado, nunca como cerrado.
+
+Se refresca cada 10 minutos. Si un servicio no responde, el mapa sigue funcionando sin ese dato. No hay fuente gratuita de colas en remontes: la ficha de cada remonte enlaza la webcam más cercana.
+
 ## Fuentes de datos
 
 - Relieve (RGE ALTI) y ortofoto: © IGN France, Licence Ouverte.
 - Pistas, remontes y sitios para comer: © colaboradores de OpenStreetMap, licencia ODbL.
 - Webcams: enlaces e imágenes de las estaciones y sus proveedores.
+- Tiempo: [Open-Meteo](https://open-meteo.com/), CC BY 4.0, uso no comercial.
+- Estado de pistas: [open-piste](https://open-piste.raed.dev), CC BY 4.0, datos originales de los partes de Lumiplan.
 
 El sector de cada pista se asigna con una regla geométrica aproximada, no con el límite oficial. No usar para tomar decisiones de seguridad en montaña.
