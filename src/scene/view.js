@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { createTerrain } from './terrain.js';
-import { createFeatures } from './features.js';
+import { createFeatures, makeMarkers, markerTexture } from './features.js';
 import { createLabels } from './labels.js';
 
 const FOV = 38;
@@ -14,6 +14,10 @@ const MIN_CAMERA_CLEARANCE_M = 80;
 const FLY_MS = 1100;
 const SEASON_MS = 700;
 const CLICK_SLOP_PX = 5;
+const USER_COLOR = '#2f7bff';
+const USER_MARKER_PX = 26;
+const USER_LIFT_M = 20;
+const USER_VIEW_DISTANCE = 2600;
 const TARGET_SETTLE_M = 0.5;
 const OVERVIEW_DISTANCE = 33000;
 const HOME_DISTANCE = 9500;
@@ -205,8 +209,26 @@ export function createView({ canvas, labelLayer, data, onPick, onHover, onError,
   resize();
   flyHome(0);
 
+  // "You are here" marker. Drawn over the terrain so a ridge never hides it.
+  const userMarker = makeMarkers([0, 0, 0], { texture: markerTexture(USER_COLOR), size: USER_MARKER_PX, order: 9 });
+  userMarker.material.depthTest = false;
+  userMarker.frustumCulled = false;
+  userMarker.visible = false;
+  scene.add(userMarker);
+
   let winter = 1;
   return {
+    /** @param {{x: number, z: number}|null} point shows, moves or hides the user's position */
+    setUserPosition(point) {
+      userMarker.visible = Boolean(point);
+      if (point) {
+        const y = heightmap.sample(point.x, point.z) + USER_LIFT_M;
+        userMarker.geometry.attributes.position.setXYZ(0, point.x, y, point.z);
+        userMarker.geometry.attributes.position.needsUpdate = true;
+      }
+      invalidate();
+    },
+    flyToPoint: (x, z) => flyTo(new THREE.Vector3(x, 0, z), USER_VIEW_DISTANCE),
     setSeason(season) {
       const from = winter;
       const to = season === 'winter' ? 1 : 0;

@@ -37,6 +37,16 @@
   font-size: var(--text-xs);
 }
 
+.panel__me {
+  margin: var(--space-2) 0 0;
+  padding: 3px 8px;
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  color: #fff;
+  background: #2f7bff;
+  border-radius: var(--radius);
+}
+
 .panel__toggle {
   display: none;
 }
@@ -319,6 +329,15 @@
 
   .panel__head .eyebrow {
     display: none;
+  }
+
+  /* The collapsed sheet only fits two lines: the position replaces the summary. */
+  .panel[data-located='true'] .panel__sub {
+    display: none;
+  }
+
+  .panel__me {
+    margin-top: 2px;
   }
 
   .panel__toggle {

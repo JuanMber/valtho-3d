@@ -10,7 +10,9 @@ import './styles/panel.css';
 import { loadMapData } from './data.js';
 import { createStore, readUrlState, writeUrlState } from './store.js';
 import { SUN_SEASONS, formatClock, sunDirection } from './lib/sun.js';
+import { describeLocation, locationErrorText, locationText } from './lib/location.js';
 import { tabOfKind } from './ui/catalog.js';
+import { createLocator } from './ui/locator.js';
 import { createView } from './scene/view.js';
 import { createPanel } from './ui/panel.js';
 import { createCard, createTooltip, findFeature } from './ui/card.js';
@@ -51,6 +53,7 @@ function bindDock(view, store) {
     summer: () => store.set({ season: 'summer' }),
     lifts: () => store.set({ liftsVisible: !store.get().liftsVisible }),
     sun: () => store.set({ sunOn: !store.get().sunOn }),
+    locate: () => store.set({ locating: !store.get().locating, me: null }),
   };
   for (const button of document.querySelectorAll('[data-action]')) {
     button.addEventListener('click', actions[button.dataset.action]);
@@ -66,6 +69,7 @@ function renderDock(state) {
   document.body.dataset.season = state.season;
   document.querySelector('[data-action="sun"]').setAttribute('aria-pressed', String(state.sunOn));
   $('sun').hidden = !state.sunOn;
+  document.querySelector('[data-action="locate"]').setAttribute('aria-pressed', String(state.locating));
 }
 
 /** Sun position for the current season and clock time, or null when sun mode is off. */
@@ -104,6 +108,8 @@ async function start() {
     zone: null,
     hiddenDiffs: [],
     liftsVisible: true,
+    locating: false,
+    me: null,
     panelOpen: !window.matchMedia(MOBILE_QUERY).matches,
   });
 
@@ -153,6 +159,30 @@ async function start() {
   };
   const changed = (state, previous, keys) => keys.some((key) => state[key] !== previous[key]);
 
+  // GPS: the position is read on this device and never sent anywhere.
+  const stopLocating = (message) => {
+    store.set({ locating: false, me: null });
+    if (message) showToast(message);
+  };
+  const locator = createLocator({
+    onFix(fix) {
+      const me = describeLocation(fix, data);
+      if (me.inside) store.set({ me });
+      else stopLocating('Estás fuera del mapa de Les 3 Vallées.');
+    },
+    onError: (code) => stopLocating(locationErrorText(code)),
+  });
+  const applyLocation = (state, previous) => {
+    if (state.locating !== previous.locating) {
+      if (state.locating) locator.start();
+      else locator.stop();
+    }
+    if (state.me === previous.me) return;
+    view.setUserPosition(state.me);
+    panel.setLocationText(state.me ? locationText(state.me) : null);
+    if (state.me && !previous.me) view.flyToPoint(state.me.x, state.me.z);
+  };
+
   store.subscribe((state, previous) => {
     if (state.season !== previous.season) view.setSeason(state.season);
     if (state.selected !== previous.selected) {
@@ -161,6 +191,7 @@ async function start() {
     }
     if (changed(state, previous, ['hiddenDiffs', 'liftsVisible', 'tab'])) applyLayers(state);
     if (changed(state, previous, ['season', 'sunOn', 'sunMinutes'])) applySun(state);
+    if (changed(state, previous, ['locating', 'me'])) applyLocation(state, previous);
     if (changed(state, previous, ['season', 'selected', 'sunOn', 'sunMinutes'])) {
       window.history.replaceState(null, '', window.location.pathname + writeUrlState(state));
     }

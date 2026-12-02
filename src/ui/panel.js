@@ -118,6 +118,7 @@ export function createPanel(root, data, store, { onSelect, onZone }) {
   const diffRow = el('div', { className: 'chips', role: 'group', 'aria-label': 'Dificultad' }, diffChips);
   const count = el('p', { className: 'panel__count', 'aria-live': 'polite' });
   const list = el('div', { className: 'list' });
+  const locationLine = el('p', { className: 'panel__me', 'aria-live': 'polite', hidden: true });
   const toggle = el('button', {
     className: 'panel__toggle',
     type: 'button',
@@ -134,6 +135,7 @@ export function createPanel(root, data, store, { onSelect, onZone }) {
         className: 'panel__sub',
         text: `${summary.total} pistas · ${summary.km} km · ${namedLifts} remontes`,
       }),
+      locationLine,
     ]),
     el('div', { className: 'panel__body' }, [
       el('div', { className: 'tabs', role: 'tablist' }, tabButtons),
@@ -193,6 +195,12 @@ export function createPanel(root, data, store, { onSelect, onZone }) {
   renderList(store.get());
 
   return {
+    /** Shows the user's position summary under the title, or hides it when null. */
+    setLocationText(text) {
+      locationLine.hidden = !text;
+      locationLine.textContent = text ?? '';
+      root.dataset.located = String(Boolean(text));
+    },
     /** Scrolls the list so the selected row is in view. */
     revealSelected() {
       list.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });

@@ -25,7 +25,8 @@ export const orthoUrl = (cx, cy) => `${DATA_URL}ortho/${cx}_${cy}.jpg`;
 
 /**
  * @returns {Promise<{meta: object, pistes: object[], lifts: object[], peaks: object[],
- *   places: object[], heightmap: ReturnType<typeof createHeightmap>}>}
+ *   places: object[], heightmap: ReturnType<typeof createHeightmap>,
+ *   frame: ReturnType<typeof createLocalFrame>}>}
  */
 export async function loadMapData() {
   const [mapRes, demRes] = await Promise.all([fetchOk('map.json'), fetchOk('dem.bin')]);
@@ -39,5 +40,5 @@ export async function loadMapData() {
     depth: frame.depth,
     data: new Uint16Array(await demRes.arrayBuffer()),
   });
-  return { ...map, heightmap };
+  return { ...map, heightmap, frame };
 }

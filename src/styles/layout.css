@@ -171,6 +171,11 @@
   background: transparent;
 }
 
+.tools button[data-action='locate'][aria-pressed='true'] {
+  color: #fff;
+  background: #2f7bff;
+}
+
 .tools button + button {
   border-top: 1px solid var(--rule);
 }

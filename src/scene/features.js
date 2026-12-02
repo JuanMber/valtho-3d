@@ -47,7 +47,7 @@ function makeLines(segments, { color, width, order, dashed = false, opacity = 1 
 }
 
 /** Round marker texture: coloured disc with an ink ring. */
-function markerTexture(fill) {
+export function markerTexture(fill) {
   const size = 64;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -69,7 +69,8 @@ function markerTexture(fill) {
   return texture;
 }
 
-function makeMarkers(positions, { texture, size, order }) {
+/** Screen-sized point markers at [x, y, z, ...] positions. */
+export function makeMarkers(positions, { texture, size, order }) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   const material = new THREE.PointsMaterial({
