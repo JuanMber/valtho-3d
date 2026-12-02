@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   # Refresca los partes de pistas (open-piste publica unos 4 al día). Horas en UTC.
   schedule:
-    - cron: '*/30 5-17 * * *'
+    - cron: '0 5-17 * * *'
 
 permissions:
   contents: read
