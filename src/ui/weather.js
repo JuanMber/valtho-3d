@@ -82,7 +82,8 @@ export function createWeatherPanel(root, store, { onClose, hasBulletins }) {
 
   function render({ live, weather, feedLoaded }) {
     const waiting = feedLoaded ? null : 'Cargando datos en vivo…';
-    updated.textContent = live ? `Parte de pistas: ${formatUpdated(live.updatedAt, Date.now())}` : (waiting ?? 'Sin parte de pistas');
+    const noBulletin = hasBulletins ? (waiting ?? 'Sin parte de pistas') : '';
+    updated.textContent = live ? `Parte de pistas: ${formatUpdated(live.updatedAt, Date.now())}` : noBulletin;
     body.replaceChildren(
       ...[
         live && liveTiles(live),
@@ -91,7 +92,9 @@ export function createWeatherPanel(root, store, { onClose, hasBulletins }) {
         !weather && note(waiting ?? 'La previsión del tiempo no está disponible ahora mismo.'),
         el('p', {
           className: 'weather__sources',
-          text: 'Tiempo: Open-Meteo. Estado de pistas: open-piste (CC BY 4.0), a partir de los partes de Lumiplan; se actualiza unas 4 veces al día. Orientativo: confirma siempre en la estación.',
+          text: hasBulletins
+            ? 'Tiempo: Open-Meteo. Estado de pistas: open-piste (CC BY 4.0), a partir de los partes de Lumiplan; se actualiza unas 4 veces al día. Orientativo: confirma siempre en la estación.'
+            : 'Tiempo: Open-Meteo. Orientativo: confirma siempre en la estación.',
         }),
       ].filter(Boolean),
     );
